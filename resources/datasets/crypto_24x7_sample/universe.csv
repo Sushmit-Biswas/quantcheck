@@ -1,0 +1,9 @@
+asset_id,symbol,asset_class,valid_from,valid_to,is_delisted,delisting_date,delisting_return,delisting_reason
+BTC_USDT,BTC-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+ETH_USDT,ETH-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+SOL_USDT,SOL-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+AVAX_USDT,AVAX-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+LINK_USDT,LINK-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+ARB_USDT,ARB-USDT,crypto,2023-01-01T00:00:00Z,,False,,,active
+LUNA_OLD,LUNA-USDT,crypto,2023-01-01T00:00:00Z,2024-02-05T00:00:00Z,True,2024-02-04T00:00:00Z,-1.0,rug_pull
+ALT_ILLIQ,ALT-USDT,crypto,2023-01-01T00:00:00Z,2024-07-04T00:00:00Z,True,2024-07-03T00:00:00Z,-0.85,exchange_delist

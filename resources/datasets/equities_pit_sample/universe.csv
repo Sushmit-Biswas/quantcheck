@@ -1,0 +1,11 @@
+asset_id,symbol,asset_class,valid_from,valid_to,is_delisted,delisting_date,delisting_return,delisting_reason
+EQ_ALPHA,ALPH,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_BETA,BETA,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_GAMMA,GAMM,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_DELTA,DLTA,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_EPSILON,EPSN,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_ZETA,ZETA,equities,2019-01-02T00:00:00Z,,False,,,active
+EQ_REUSE_NEW,SYM_REUSE,equities,2021-06-02T00:00:00Z,,False,,,active
+EQ_FAIL_BANKRUPT,FAIL,equities,2019-01-02T00:00:00Z,2022-01-26T00:00:00Z,True,2022-01-25T00:00:00Z,-1.0,bankruptcy
+EQ_DISTRESSED,SYM_REUSE,equities,2019-01-02T00:00:00Z,2021-06-02T00:00:00Z,True,2021-06-01T00:00:00Z,-0.45,exchange_delist
+EQ_MERGER,MRGR,equities,2019-01-02T00:00:00Z,2022-08-24T00:00:00Z,True,2022-08-23T00:00:00Z,0.15,merger
