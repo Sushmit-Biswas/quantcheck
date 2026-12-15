@@ -14,7 +14,7 @@ Knowledge vault for **QuantCheck** (quantitative strategy auditing, bias detecti
 _No active project notes yet (Stage 2 SRS/architecture notes will be added here)._
 
 ## Areas (ongoing)
-_Ongoing AI session logs (`brain/areas/ai-sessions/`) and recurring audit checklists will live here._
+- [[2026-12-15-quantcheck-build]]: End-to-end M1–M5 build log, 18-strategy empirical benchmark summary, and verification notes
 
 ## Resources (distilled domain research)
 - [[second-brain-method]]: PARA layout, solo agent workflows, frontmatter schema, and ADR traceability
