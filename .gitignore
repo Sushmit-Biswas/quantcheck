@@ -1,0 +1,54 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Docker / Database / Local Runtime
+pgdata/
+*.db
+*.sqlite
+*.sqlite3
+dump.rdb
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Obsidian: share vault config, ignore per-user state
+brain/.obsidian/workspace*.json
+brain/.obsidian/cache
+brain/.obsidian/plugins/
+brain/.trash/
+
+# Claude Code per-user settings
+.claude/settings.local.json
