@@ -95,7 +95,7 @@ npm run dev
 # Second Brain & ADR validation
 python scripts/validate_brain.py
 
-# Backend tests (94 tests) & Ruff lint
+# Backend tests (98 tests) & Ruff lint
 cd backend
 alembic upgrade head
 pytest -v
@@ -132,7 +132,7 @@ quantcheck/
 │   │   ├── db/                      # SQLAlchemy 2.0 ORM (PG16 JSONB / SQLite), session, idempotent seed
 │   │   ├── api/                     # Pydantic v2 DTOs, REST routes (/api/*), BackgroundTasks worker
 │   │   └── benchmark/               # 18-strategy benchmark runner & report builder
-│   └── tests/                       # 94 pytest unit, integration, migration & acceptance tests
+│   └── tests/                       # 98 pytest unit, integration, migration & acceptance tests
 ├── frontend/
 │   └── src/                         # React 18 + TS + Tailwind + Recharts dashboard & Vitest suite
 ├── resources/

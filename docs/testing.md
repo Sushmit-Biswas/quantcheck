@@ -32,7 +32,7 @@
 
 ## 3. Automated Test Inventory
 
-### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 94 tests)
+### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 98 tests)
 
 | Milestone | Test File | Tests | Scope Covered |
 | --- | --- | ---: | --- |
@@ -48,6 +48,7 @@
 | **M3** | `backend/tests/test_m3_benchmark.py` | 2 | `run_benchmark_suite` & CLI report outputs (`benchmark_report.json`, `research-report.md`), cross-run seed determinism |
 | **M3** | `backend/tests/test_acceptance_m3.py` | 7 | Acceptance suite: `/api/health`, seeded catalog (2 datasets + 18 strategies), 404/409 error contracts, full async audit + benchmark E2E |
 | **DB** | `backend/tests/test_migrations.py` | 2 | Alembic `upgrade`/`downgrade` round-trip, ORM metadata drift check (`alembic check`), and offline PostgreSQL `JSONB` DDL verification |
+| **Cfg** | `backend/tests/test_config.py` | 4 | `Settings.CORS_ORIGINS` `NoDecode` parsing for comma-separated, JSON-array, whitespace, and empty env values |
 
 ### 3.2 Frontend Component & Integration Tests (`frontend/src/__tests__/` — 8 tests)
 
