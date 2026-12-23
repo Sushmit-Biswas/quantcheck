@@ -32,21 +32,22 @@
 
 ## 3. Automated Test Inventory
 
-### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 67 tests)
+### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 94 tests)
 
 | Milestone | Test File | Tests | Scope Covered |
 | --- | --- | ---: | --- |
 | **M1** | `backend/tests/test_m1_data.py` | 6 | `AssetClass` annualization (`252`/`365`), Pydantic bar/universe validation, `equities_pit_sample` & `crypto_24x7_sample` determinism, Parquet round-trip |
 | **M1** | `backend/tests/test_m1_cost_metrics.py` | 6 | Presets, 4-component hand-verified cost math, zero-ADV/participation guards, causal vol warm-up, metrics & Lo (2002) Sharpe |
 | **M1** | `backend/tests/test_m1_backtest.py` | 4 | Next-open `delay=1` vs same-bar `delay=0`, forced delisting liquidation, zero-ADV halt handling, cost sweeps & AUM capacity ceiling |
-| **M1** | `backend/tests/test_acceptance_m1.py` | 15 | Acceptance suite: dataset integrity, invalid OHLCV rejection, exact cost/impact arithmetic, JSON-safe edge-case metrics, PIT vs survivor-only |
+| **M1** | `backend/tests/test_acceptance_m1.py` | 28 | Acceptance suite: dataset integrity, invalid OHLCV rejection, exact cost/impact arithmetic, JSON-safe edge-case metrics, PIT vs survivor-only |
 | **M2** | `backend/tests/test_m2_ast_sandbox.py` | 4 | All 6 AST/taint rules + clean exemptions, 18-strategy manifest TPR/FPR, sandbox security gate & `-I` execution, dynamic causal prefix check |
 | **M2** | `backend/tests/test_m2_validators.py` | 5 | Survivorship audit, `PurgedKFold` overlap purge & embargo, WFO & CPCV PBO, Masters' MCPT candle invariants, exact periodic DSR |
 | **M2** | `backend/tests/test_m2_report_strategies.py` | 2 | Full sandboxed `run_full_audit` on equities & crypto, plus detection across all 6 `flaw_*` strategies |
-| **M2** | `backend/tests/test_acceptance_m2.py` | 12 | Acceptance suite: 6/6 clean FPR=0%, 6/6 leaky TPR=100%, label-only downgrade, obfuscated AST variants, sandbox escapes, finite JSON report |
+| **M2** | `backend/tests/test_acceptance_m2.py` | 24 | Acceptance suite: 6/6 clean FPR=0%, 6/6 leaky TPR=100%, label-only downgrade, obfuscated AST variants, sandbox escapes, finite JSON report |
 | **M3** | `backend/tests/test_m3_api_db.py` | 4 | DB seed idempotency, strategy/dataset upload validation & 400/409 errors, async audit polling & JSON/Markdown export, benchmark endpoints |
 | **M3** | `backend/tests/test_m3_benchmark.py` | 2 | `run_benchmark_suite` & CLI report outputs (`benchmark_report.json`, `research-report.md`), cross-run seed determinism |
 | **M3** | `backend/tests/test_acceptance_m3.py` | 7 | Acceptance suite: `/api/health`, seeded catalog (2 datasets + 18 strategies), 404/409 error contracts, full async audit + benchmark E2E |
+| **DB** | `backend/tests/test_migrations.py` | 2 | Alembic `upgrade`/`downgrade` round-trip, ORM metadata drift check (`alembic check`), and offline PostgreSQL `JSONB` DDL verification |
 
 ### 3.2 Frontend Component & Integration Tests (`frontend/src/__tests__/` — 8 tests)
 

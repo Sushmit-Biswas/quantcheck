@@ -95,8 +95,9 @@ npm run dev
 # Second Brain & ADR validation
 python scripts/validate_brain.py
 
-# Backend tests (67 tests) & Ruff lint
+# Backend tests (94 tests) & Ruff lint
 cd backend
+alembic upgrade head
 pytest -v
 ruff check .
 
@@ -121,6 +122,7 @@ python -m quantcheck.benchmark.runner --seed 42 --n-permutations 200 \
 ```text
 quantcheck/
 ├── backend/
+│   ├── alembic.ini / alembic/       # Database schema migrations (PostgreSQL JSONB + SQLite)
 │   ├── main.py                      # FastAPI ASGI entrypoint + lifespan seeding
 │   ├── quantcheck/
 │   │   ├── data/                    # OHLCV/PIT schemas, CSV/Parquet loaders, synthetic generators
@@ -130,7 +132,7 @@ quantcheck/
 │   │   ├── db/                      # SQLAlchemy 2.0 ORM (PG16 JSONB / SQLite), session, idempotent seed
 │   │   ├── api/                     # Pydantic v2 DTOs, REST routes (/api/*), BackgroundTasks worker
 │   │   └── benchmark/               # 18-strategy benchmark runner & report builder
-│   └── tests/                       # 67 pytest unit, integration, API & acceptance tests
+│   └── tests/                       # 94 pytest unit, integration, migration & acceptance tests
 ├── frontend/
 │   └── src/                         # React 18 + TS + Tailwind + Recharts dashboard & Vitest suite
 ├── resources/
