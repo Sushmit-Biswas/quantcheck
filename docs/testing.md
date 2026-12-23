@@ -32,7 +32,7 @@
 
 ## 3. Automated Test Inventory
 
-### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 99 tests)
+### 3.1 Backend Unit, Integration & Acceptance Suites (`backend/tests/` — 100 tests)
 
 | Milestone | Test File | Tests | Scope Covered |
 | --- | --- | ---: | --- |
@@ -50,6 +50,7 @@
 | **DB** | `backend/tests/test_migrations.py` | 2 | Alembic `upgrade`/`downgrade` round-trip, ORM metadata drift check (`alembic check`), and offline PostgreSQL `JSONB` DDL verification |
 | **Cfg** | `backend/tests/test_config.py` | 4 | `Settings.CORS_ORIGINS` `NoDecode` parsing for comma-separated, JSON-array, whitespace, and empty env values |
 | **Ref** | `backend/tests/test_pass_reference.py` | 1 | Standalone synthetic `PASS` reference strategy (`pass_regime_trend`) audited end-to-end inside `python -I` sandbox (`verdict == "PASS"`, 0 findings) |
+| **API** | `backend/tests/test_graduation_bundle.py` | 1 | `GET /api/audits/{id}/graduation-bundle` 404/409/200 contracts and finite-JSON PaperTrade Arena handoff payload |
 
 ### 3.2 Frontend Component & Integration Tests (`frontend/src/__tests__/` — 8 tests)
 
