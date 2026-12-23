@@ -400,6 +400,51 @@ def export_audit_report(
     )
 
 
+@router.get("/audits/{audit_id}/graduation-bundle")
+def export_graduation_bundle(
+    audit_id: str,
+    db: Session = Depends(get_db),
+) -> Response:
+    """Export a PaperTrade Arena graduation bundle (AuditReport + strategy code + params)."""
+    audit = db.scalar(
+        select(AuditRun)
+        .options(selectinload(AuditRun.strategy))
+        .where(AuditRun.id == audit_id)
+    )
+    if audit is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Audit run '{audit_id}' not found.",
+        )
+
+    if audit.status != "COMPLETED" or audit.report_json is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Audit run '{audit_id}' is not completed yet (status={audit.status}).",
+        )
+
+    strategy = audit.strategy
+    bundle = sanitize_json(
+        {
+            "schema_version": "1.0.0",
+            "audit_id": audit.id,
+            "strategy_name": strategy.name if strategy is not None else "",
+            "strategy_code": strategy.code if strategy is not None else "",
+            "default_params": dict(strategy.default_params or {}) if strategy is not None else {},
+            "verdict": audit.verdict,
+            "audit_report": audit.report_json,
+        }
+    )
+    short_id = audit.id[:8]
+    return Response(
+        content=json.dumps(bundle, indent=2, allow_nan=False),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="papertrade_bundle_{short_id}.json"'
+        },
+    )
+
+
 @router.post("/benchmarks/run", response_model=BenchmarkRunOut, status_code=status.HTTP_202_ACCEPTED)
 def run_benchmark(
     background_tasks: BackgroundTasks,
