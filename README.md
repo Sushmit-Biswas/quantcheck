@@ -2,7 +2,7 @@
 
 **QuantCheck** is a deterministic, offline-first **Backtesting Red Team & Adversarial Strategy Auditing Platform**. Instead of flattering a trading strategy with frictionless same-bar fills and survivor-only data, QuantCheck subjects Python strategies to static AST/taint analysis, dynamic causal prefix perturbation, Point-in-Time (PIT) delisting liquidation, a 4-component market-impact cost model, Walk-Forward Optimization & CPCV Probability of Backtest Overfitting (PBO), Timothy Masters' OHLCV Monte Carlo Permutation Testing (MCPT), and Bailey & López de Prado's Deflated Sharpe Ratio (DSR).
 
-> **Companion Project:** Strategies that survive QuantCheck's historical red-team audit graduate to **[PaperTrade Arena](../papertrade/README.md)** for microstructure-aware live forward testing with simulated L1/L2 order-book depth, queue priority, and latency jitter.
+> **Companion Project:** Strategies that survive QuantCheck's historical red-team audit graduate to **[PaperTrade Arena](https://github.com/Sushmit-Biswas/papertrade)** for microstructure-aware live forward testing with simulated L1/L2 order-book depth, queue priority, and latency jitter.
 
 ---
 
@@ -59,7 +59,7 @@ Representative empirical findings from the benchmark suite:
 | `flaw_illiquid_altcoin` | -81.01% | -100.00% | Suffers **+68.08%** survivorship inflation, `$591,894.53` cost drag, and account ruin (`UNFILLABLE_ZERO_LIQUIDITY`). |
 | `clean_xs_momentum` | +117.02% | -5.81% | Zero AST/causal bugs, yet realistic delay + PIT delistings + `$45,481.55` friction erase naive `Sharpe 4.92` to `-0.32`. |
 
-A complete single-strategy `AuditReport v1.0.0` sample artifact is saved in [`resources/reports/sample_audit_report.md`](resources/reports/sample_audit_report.md) and [`resources/reports/sample_audit_report.json`](resources/reports/sample_audit_report.json).
+Sample `AuditReport v1.0.0` exports are saved in [`resources/reports/sample_audit_report.md`](resources/reports/sample_audit_report.md) (`leaky_neg_shift` -> `FAIL`) and [`resources/reports/sample_pass_audit_report.md`](resources/reports/sample_pass_audit_report.md) (standalone [`resources/reference/`](resources/reference/README.md) `pass_regime_trend` -> `PASS`: CAGR `+8.70%`, Sharpe = Lo `1.98`, WFE `0.99`, MCPT `p = 0.0099`, DSR `1.0000`, `0` findings).
 
 ---
 
@@ -95,7 +95,7 @@ npm run dev
 # Second Brain & ADR validation
 python scripts/validate_brain.py
 
-# Backend tests (98 tests) & Ruff lint
+# Backend tests (99 tests) & Ruff lint
 cd backend
 alembic upgrade head
 pytest -v
@@ -132,13 +132,14 @@ quantcheck/
 │   │   ├── db/                      # SQLAlchemy 2.0 ORM (PG16 JSONB / SQLite), session, idempotent seed
 │   │   ├── api/                     # Pydantic v2 DTOs, REST routes (/api/*), BackgroundTasks worker
 │   │   └── benchmark/               # 18-strategy benchmark runner & report builder
-│   └── tests/                       # 98 pytest unit, integration, migration & acceptance tests
+│   └── tests/                       # 99 pytest unit, integration, migration & acceptance tests
 ├── frontend/
 │   └── src/                         # React 18 + TS + Tailwind + Recharts dashboard & Vitest suite
 ├── resources/
 │   ├── datasets/                    # equities_pit_sample + crypto_24x7_sample + generator
 │   ├── strategies/                  # 18 benchmark strategies (clean, leaky, flawed) + manifest.json
-│   └── reports/                     # benchmark_report.json + sample_audit_report.{json,md}
+│   ├── reference/                   # Standalone synthetic PASS fixture (pass_regime_dataset + trend)
+│   └── reports/                     # benchmark_report.json + sample_{audit,pass_audit}_report.{json,md}
 ├── docs/
 │   ├── srs/SRS.md                   # Software Requirements Specification (R1-R5, FR/NFR)
 │   ├── adr/0001..0005.md            # Architecture Decision Records linked to brain/
@@ -159,4 +160,4 @@ quantcheck/
 - **Engineering Docs:** [`docs/srs/SRS.md`](docs/srs/SRS.md) · [`docs/design/architecture.md`](docs/design/architecture.md) · [`docs/testing.md`](docs/testing.md) · [`docs/traceability.md`](docs/traceability.md)
 - **ADRs:** [`docs/adr/`](docs/adr/0001-layered-architecture-and-provider-isolation.md) (`0001`–`0005`)
 - **Domain Research Vault:** [`brain/index.md`](brain/index.md)
-- **Companion Forward-Testing Sandbox:** [`../papertrade/README.md`](../papertrade/README.md)
+- **Companion Forward-Testing Sandbox:** [`Sushmit-Biswas/papertrade`](https://github.com/Sushmit-Biswas/papertrade)
