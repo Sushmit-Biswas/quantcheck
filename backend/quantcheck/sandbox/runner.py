@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import builtins
-import inspect
 import json
 import os
 import subprocess
@@ -224,7 +223,18 @@ for task in tasks:
 
 def _build_scrubbed_env() -> dict[str, str]:
     """Create a minimal environment with zero DB URLs or secrets."""
-    env: dict[str, str] = {"PYTHONNOUSERSITE": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    env: dict[str, str] = {
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        # Bound native thread pools so virtual address space stays well within RLIMIT_AS.
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "ARROW_NUM_THREADS": "1",
+        "ARROW_IO_THREADS": "1",
+    }
     if os.name == "nt":
         for key in ("SYSTEMROOT", "TEMP", "TMP", "PATH", "WINDIR"):
             val = os.environ.get(key)
