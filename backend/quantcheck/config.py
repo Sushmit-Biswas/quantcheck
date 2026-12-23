@@ -6,10 +6,10 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_RESOURCES_DIR = (
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     QUANTCHECK_RESOURCES_DIR: str = str(_DEFAULT_RESOURCES_DIR)
     SANDBOX_TIMEOUT_S: float = 30.0
     SANDBOX_MEMORY_MB: int = 1024
-    CORS_ORIGINS: list[str] = [
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
