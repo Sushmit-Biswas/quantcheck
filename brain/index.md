@@ -11,7 +11,7 @@ tags: [index, quantcheck]
 Knowledge vault for **QuantCheck** (quantitative strategy auditing, bias detection, and statistical validation). Open `brain/` directly in Obsidian. Vault conventions: [[second-brain-method]]. Change history: [[log]].
 
 ## Projects (active, with deadlines)
-_No active project notes yet (Stage 2 SRS/architecture notes will be added here)._
+_No active project notes yet (SRS, architecture, and ADRs live under `docs/`)._
 
 ## Areas (ongoing)
 - [[2026-12-15-quantcheck-build]]: End-to-end M1–M5 build log, 18-strategy empirical benchmark summary, and verification notes

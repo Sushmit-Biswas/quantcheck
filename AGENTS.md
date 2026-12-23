@@ -11,8 +11,8 @@ Instructions for AI coding agents and the solo developer working on **QuantCheck
 | Document | Path |
 | --- | --- |
 | Docs overview | [docs/README.md](docs/README.md) |
-| SRS / Requirements | `docs/srs/` (to be authored in Stage 2) |
-| Architecture & Design | `docs/design/` (to be authored in Stage 2) |
+| SRS / Requirements | [docs/srs/SRS.md](docs/srs/SRS.md) |
+| Architecture & Design | [docs/design/architecture.md](docs/design/architecture.md) |
 | Architecture Decision Records | [docs/adr/](docs/adr/) (each ADR cites ≥1 `brain/` note) |
 | Testing & Verification Plan | [docs/testing.md](docs/testing.md) |
 | Knowledge Vault (Second Brain) | [brain/index.md](brain/index.md) |
@@ -53,9 +53,10 @@ scripts/
 | Task | Command |
 | --- | --- |
 | Validate Second Brain & ADR links | `python scripts/validate_brain.py` |
-| Backend tests (once implemented) | `pytest` |
-| Backend lint/typecheck (once configured) | `ruff check .` |
-| Frontend tests/build (once implemented) | `npm test` / `npm run build` |
+| Backend tests | `pytest -v` (in `backend/`) |
+| Backend lint | `ruff check .` (in `backend/`) |
+| Frontend lint / tests / build | `npm run lint` / `npm test` / `npm run build` (in `frontend/`) |
+| Automated CI | `.github/workflows/ci.yml` (runs all checks above on `main` pushes & PRs) |
 
 Run `python scripts/validate_brain.py` after every change to `brain/` or `docs/adr/`.
 
