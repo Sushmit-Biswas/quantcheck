@@ -1,0 +1,11 @@
+asset_id,symbol,valid_from,valid_to,is_delisted,delisting_date,delisting_return,delisting_reason
+EQ_ALP,ALP,2020-01-02T00:00:00+00:00,,False,,,
+EQ_BET,BET,2020-01-02T00:00:00+00:00,,False,,,
+EQ_GAM,GAM,2020-01-02T00:00:00+00:00,,False,,,
+EQ_DEL,DEL,2020-01-02T00:00:00+00:00,,False,,,
+EQ_EPS,EPS,2020-01-02T00:00:00+00:00,,False,,,
+EQ_ZET,ZET,2020-01-02T00:00:00+00:00,,False,,,
+EQ_ETA,ETA,2020-01-02T00:00:00+00:00,,False,,,
+EQ_THE,THE,2020-01-02T00:00:00+00:00,,False,,,
+EQ_IOT,IOT,2020-01-02T00:00:00+00:00,,False,,,
+EQ_DLST,DLST,2020-01-02T00:00:00+00:00,2023-06-15T00:00:00+00:00,True,2023-06-14T00:00:00+00:00,-0.3,bankruptcy_liquidation
