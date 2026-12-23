@@ -145,11 +145,11 @@ def test_strategy_and_dataset_upload_validation_and_errors(api_client) -> None:
 
     # 4. Valid CSV dataset upload -> 201
     csv_bytes = (
-        "timestamp,asset_id,symbol,open,high,low,close,volume\n"
-        "2024-01-01T00:00:00Z,TEST_1,TST1,100,102,99,101,1000\n"
-        "2024-01-02T00:00:00Z,TEST_1,TST1,101,103,100,102,1100\n"
-        "2024-01-03T00:00:00Z,TEST_1,TST1,102,104,101,103,1200\n"
-    ).encode("utf-8")
+        b"timestamp,asset_id,symbol,open,high,low,close,volume\n"
+        b"2024-01-01T00:00:00Z,TEST_1,TST1,100,102,99,101,1000\n"
+        b"2024-01-02T00:00:00Z,TEST_1,TST1,101,103,100,102,1100\n"
+        b"2024-01-03T00:00:00Z,TEST_1,TST1,102,104,101,103,1200\n"
+    )
     ds_ok = client.post(
         "/api/datasets",
         data={"name": "custom_mini_eq", "asset_class": "equities"},

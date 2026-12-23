@@ -16,7 +16,12 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-from quantcheck.data import DatasetBundle, generate_crypto_24x7_sample, generate_equities_pit_sample, load_dataset
+from quantcheck.data import (
+    DatasetBundle,
+    generate_crypto_24x7_sample,
+    generate_equities_pit_sample,
+    load_dataset,
+)
 from quantcheck.redteam import (
     CPCVSplitter,
     PurgedKFold,

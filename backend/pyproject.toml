@@ -40,3 +40,12 @@ ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["quantcheck"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Query",
+]

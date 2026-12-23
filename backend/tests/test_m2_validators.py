@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from quantcheck.data import generate_crypto_24x7_sample, generate_equities_pit_sample, load_dataset
 from quantcheck.redteam import (

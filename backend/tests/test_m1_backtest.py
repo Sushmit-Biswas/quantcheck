@@ -6,7 +6,6 @@ import json
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from quantcheck.data import generate_crypto_24x7_sample, generate_equities_pit_sample
 from quantcheck.engine import compare_naive_vs_realistic, run_backtest

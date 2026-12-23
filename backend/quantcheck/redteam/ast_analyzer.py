@@ -149,22 +149,16 @@ def _get_snippet(lines: list[str], line: int | None) -> str | None:
 
 def _is_target_name(name: str) -> bool:
     low = name.lower()
-    if low in TARGET_VAR_NAMES:
+    if low in TARGET_VAR_NAMES or low.startswith(("y_", "label_", "fwd_ret")):
         return True
-    if low.startswith(("y_", "label_", "fwd_ret")):
-        return True
-    if low.endswith(("_target", "_label", "_fwd_ret", "_fwd_return")):
-        return True
-    return False
+    return low.endswith(("_target", "_label", "_fwd_ret", "_fwd_return"))
 
 
 def _is_feature_or_signal_name(name: str) -> bool:
     low = name.lower()
     if low in FEATURE_OR_SIGNAL_NAMES:
         return True
-    if low.startswith(("feat", "sig", "weight", "pos", "x_")):
-        return True
-    return False
+    return low.startswith(("feat", "sig", "weight", "pos", "x_"))
 
 
 def _is_train_name(name: str) -> bool:
@@ -234,10 +228,7 @@ def _eval_const(node: ast.AST, const_env: dict[str, Any]) -> Any:
 
 
 def _contains_var(node: ast.AST, var_names: set[str]) -> bool:
-    for sub in ast.walk(node):
-        if isinstance(sub, ast.Name) and sub.id in var_names:
-            return True
-    return False
+    return any(isinstance(sub, ast.Name) and sub.id in var_names for sub in ast.walk(node))
 
 
 def _eval_index_offset(
@@ -575,17 +566,20 @@ class _StrategyASTVisitor(ast.NodeVisitor):
 
         # 2. Slice inside loop: iloc[i:], loc[t+...:], or iloc[a : i + k] where k > 1
         if isinstance(row_slice, ast.Slice):
-            if row_slice.lower is not None and row_slice.upper is None:
-                if _contains_var(row_slice.lower, loop_vars):
-                    self._add_finding(
-                        rule_id="LOOKAHEAD_FUTURE_INDEX",
-                        severity="CRITICAL",
-                        line=node.lineno,
-                        col=node.col_offset,
-                        message="Unbounded future slice [i:] inside bar loop leaks future bars.",
-                        remediation="Bound slice upper endpoint causally at [:i + 1].",
-                    )
-                    return
+            if (
+                row_slice.lower is not None
+                and row_slice.upper is None
+                and _contains_var(row_slice.lower, loop_vars)
+            ):
+                self._add_finding(
+                    rule_id="LOOKAHEAD_FUTURE_INDEX",
+                    severity="CRITICAL",
+                    line=node.lineno,
+                    col=node.col_offset,
+                    message="Unbounded future slice [i:] inside bar loop leaks future bars.",
+                    remediation="Bound slice upper endpoint causally at [:i + 1].",
+                )
+                return
             if row_slice.upper is not None:
                 refs, off = _eval_index_offset(row_slice.upper, loop_vars, self.const_env)
                 if refs and (off is None or off > 1):
@@ -821,17 +815,17 @@ class _StrategyASTVisitor(ast.NodeVisitor):
             is_transformer = False
             if isinstance(recv, ast.Name) and (
                 recv.id in self.transformer_vars or recv.id in self.pipeline_vars
+            ) or isinstance(recv, ast.Call) and (
+                (
+                    isinstance(recv.func, ast.Name)
+                    and recv.func.id in (SKLEARN_TRANSFORMERS | {"Pipeline"})
+                )
+                or (
+                    isinstance(recv.func, ast.Attribute)
+                    and recv.func.attr in (SKLEARN_TRANSFORMERS | {"Pipeline"})
+                )
             ):
                 is_transformer = True
-            elif isinstance(recv, ast.Call):
-                if isinstance(recv.func, ast.Name) and recv.func.id in (
-                    SKLEARN_TRANSFORMERS | {"Pipeline"}
-                ):
-                    is_transformer = True
-                elif isinstance(recv.func, ast.Attribute) and recv.func.attr in (
-                    SKLEARN_TRANSFORMERS | {"Pipeline"}
-                ):
-                    is_transformer = True
 
             if is_transformer:
                 first_arg = node.args[0] if node.args else self._get_kwarg(node, "X")
@@ -851,20 +845,25 @@ class _StrategyASTVisitor(ast.NodeVisitor):
                             "or inside a walk-forward/PurgedKFold loop."
                         ),
                     )
-                elif not is_train_arg and self.in_cv_loop_depth > 0:
+                elif (
+                    not is_train_arg
+                    and self.in_cv_loop_depth > 0
                     # Inside a loop, only allow if argument is clearly a fold train slice
                     # (e.g., X.iloc[train_idx] or X_tr). If it's literally full `X` or `df`, flag!
-                    if isinstance(first_arg, ast.Name) and not _is_train_name(first_arg.id) and first_arg.id not in self.train_slice_vars:
-                        self._add_finding(
-                            rule_id="LEAKAGE_PRESPLIT_FIT",
-                            severity="CRITICAL",
-                            line=node.lineno,
-                            col=node.col_offset,
-                            message=(
-                                f".{attr}({first_arg.id}) called on full matrix inside loop instead of fold training slice."
-                            ),
-                            remediation="Slice X_train = X.iloc[train_idx] before calling fit/fit_transform.",
-                        )
+                    and isinstance(first_arg, ast.Name)
+                    and not _is_train_name(first_arg.id)
+                    and first_arg.id not in self.train_slice_vars
+                ):
+                    self._add_finding(
+                        rule_id="LEAKAGE_PRESPLIT_FIT",
+                        severity="CRITICAL",
+                        line=node.lineno,
+                        col=node.col_offset,
+                        message=(
+                            f".{attr}({first_arg.id}) called on full matrix inside loop instead of fold training slice."
+                        ),
+                        remediation="Slice X_train = X.iloc[train_idx] before calling fit/fit_transform.",
+                    )
             return taints
 
         # 5. LEAKAGE_GLOBAL_STATS: numpy/scipy module calls vs DataFrame/Series reductions
@@ -986,17 +985,18 @@ class _StrategyASTVisitor(ast.NodeVisitor):
                     )
                 continue
 
-            if ts.rule_id == "LEAKAGE_GLOBAL_STATS":
+            if ts.rule_id == "LEAKAGE_GLOBAL_STATS" and (
                 # Emit when global stat flows to return or feature/signal/weight variable
-                if is_feat_or_sig_sink or target_name is None:
-                    self._add_finding(
-                        rule_id="LEAKAGE_GLOBAL_STATS",
-                        severity="HIGH",
-                        line=ts.line,
-                        col=ts.col,
-                        message=ts.message,
-                        remediation=ts.remediation,
-                    )
+                is_feat_or_sig_sink or target_name is None
+            ):
+                self._add_finding(
+                    rule_id="LEAKAGE_GLOBAL_STATS",
+                    severity="HIGH",
+                    line=ts.line,
+                    col=ts.col,
+                    message=ts.message,
+                    remediation=ts.remediation,
+                )
 
     def _assign_target(self, target: ast.AST, rhs: ast.AST, line: int, col: int) -> None:
         taints = self._collect_expr_taints(rhs)
@@ -1025,9 +1025,8 @@ class _StrategyASTVisitor(ast.NodeVisitor):
         if isinstance(target, (ast.Tuple, ast.List)):
             for elt in target.elts:
                 if isinstance(elt, ast.Name):
-                    if _is_train_name(elt.id) or self.split_seen:
-                        if _is_train_name(elt.id):
-                            self.train_slice_vars.add(elt.id)
+                    if _is_train_name(elt.id):
+                        self.train_slice_vars.add(elt.id)
                     if taints:
                         self.taint_env[elt.id] = list(taints)
                         self._record_sink_taints(elt.id, taints, line, col)
@@ -1076,9 +1075,12 @@ class _StrategyASTVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign) -> None:
         # Check if RHS is train_test_split first
-        if isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name):
-            if node.value.func.id == "train_test_split":
-                self.split_seen = True
+        if (
+            isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Name)
+            and node.value.func.id == "train_test_split"
+        ):
+            self.split_seen = True
         for tgt in node.targets:
             self._assign_target(tgt, node.value, node.lineno, node.col_offset)
 
@@ -1178,9 +1180,12 @@ class _StrategyASTVisitor(ast.NodeVisitor):
 
         # Distinguish bar-index loop (for i in range(len(df))) vs CV loop
         is_bar_index_loop = False
-        if isinstance(iter_node, ast.Call) and isinstance(iter_node.func, ast.Name):
-            if iter_node.func.id in {"range", "enumerate"}:
-                is_bar_index_loop = True
+        if (
+            isinstance(iter_node, ast.Call)
+            and isinstance(iter_node.func, ast.Name)
+            and iter_node.func.id in {"range", "enumerate"}
+        ):
+            is_bar_index_loop = True
         if is_bar_index_loop:
             self.loop_vars_stack.append(lvars)
         if is_cv_loop:

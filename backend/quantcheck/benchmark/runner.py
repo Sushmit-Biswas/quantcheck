@@ -8,12 +8,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from quantcheck.benchmark.report_builder import write_benchmark_outputs
 from quantcheck.config import get_settings
 from quantcheck.data.loader import load_dataset
 from quantcheck.data.schemas import AssetClass, DatasetBundle
 from quantcheck.db.seed import load_strategy_manifest_entries
 from quantcheck.redteam.report import run_full_audit
-from quantcheck.benchmark.report_builder import write_benchmark_outputs
 
 
 def _load_builtin_datasets(resources_dir: Path) -> dict[str, DatasetBundle]:

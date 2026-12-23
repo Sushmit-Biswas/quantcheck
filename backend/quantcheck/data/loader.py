@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
 import pandas as pd
@@ -93,8 +93,6 @@ def _coerce_bool_series(series: pd.Series) -> pd.Series:
     mapping = {
         True: True,
         False: False,
-        1: True,
-        0: False,
         "true": True,
         "false": False,
         "1": True,
@@ -365,27 +363,18 @@ def load_universe(
 def build_pit_mask(timestamps: Iterable[pd.Timestamp] | pd.DatetimeIndex, universe: pd.DataFrame) -> pd.DataFrame:
     """Build Point-in-Time eligibility matrix M_{i,t} = I(valid_from_i <= t < valid_to_i)."""
     ts_index = pd.DatetimeIndex(timestamps)
-    if ts_index.tz is None:
-        ts_index = ts_index.tz_localize("UTC")
-    else:
-        ts_index = ts_index.tz_convert("UTC")
+    ts_index = ts_index.tz_localize("UTC") if ts_index.tz is None else ts_index.tz_convert("UTC")
 
     mask_data: dict[str, np.ndarray] = {}
     for row in universe.itertuples(index=False):
         start = pd.Timestamp(row.valid_from)
-        if start.tzinfo is None:
-            start = start.tz_localize("UTC")
-        else:
-            start = start.tz_convert("UTC")
+        start = start.tz_localize("UTC") if start.tzinfo is None else start.tz_convert("UTC")
 
         if pd.isna(row.valid_to):
             cond = ts_index >= start
         else:
             end = pd.Timestamp(row.valid_to)
-            if end.tzinfo is None:
-                end = end.tz_localize("UTC")
-            else:
-                end = end.tz_convert("UTC")
+            end = end.tz_localize("UTC") if end.tzinfo is None else end.tz_convert("UTC")
             cond = (ts_index >= start) & (ts_index < end)
         mask_data[str(row.asset_id)] = np.asarray(cond, dtype=bool)
 

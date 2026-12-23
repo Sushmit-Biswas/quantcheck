@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
-class AssetClass(str, Enum):
+class AssetClass(StrEnum):
     """Supported asset classes and their annualization conventions."""
 
     EQUITIES = "equities"

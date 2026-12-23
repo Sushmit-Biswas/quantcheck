@@ -18,8 +18,8 @@ from scipy import stats
 
 from quantcheck.data import (
     AssetClass,
-    DataValidationError,
     DatasetBundle,
+    DataValidationError,
     annualization_for_asset_class,
     generate_crypto_24x7_sample,
     generate_equities_pit_sample,
@@ -88,10 +88,7 @@ def _reference_lo_sharpe(
         x0 = excess[:-lag]
         v1 = float(np.var(x1))
         v0 = float(np.var(x0))
-        if v1 == 0.0 or v0 == 0.0:
-            rho_k = 0.0
-        else:
-            rho_k = float(np.corrcoef(x1, x0)[0, 1])
+        rho_k = 0.0 if v1 == 0.0 or v0 == 0.0 else float(np.corrcoef(x1, x0)[0, 1])
         weight = 1.0 - (lag / (max_lag + 1.0))
         weighted_acf += weight * rho_k
     radicand = max(1.0 + 2.0 * weighted_acf, 1e-12)
@@ -254,7 +251,7 @@ def test_cost_presets_match_spec(
     assert preset.taker_fee_bps == pytest.approx(taker)
     assert preset.spread_bps == pytest.approx(spread)
     assert preset.alpha_slip == pytest.approx(alpha)
-    assert preset.Y == pytest.approx(y_coeff)
+    assert pytest.approx(y_coeff) == preset.Y
     assert preset.rho_max == pytest.approx(rho_max)
     assert preset.annualization == ann
     assert resolve_preset(preset.asset_class, "auto").asset_class == preset.asset_class

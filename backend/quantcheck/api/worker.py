@@ -13,9 +13,9 @@ from quantcheck.benchmark.report_builder import build_benchmark_json, build_benc
 from quantcheck.benchmark.runner import run_benchmark_suite
 from quantcheck.config import get_settings
 from quantcheck.data.loader import load_dataset
+from quantcheck.db import session as db_session
 from quantcheck.db.models import AuditRun, BenchmarkRun, Dataset, Finding, Strategy
 from quantcheck.db.seed import load_strategy_manifest_entries
-from quantcheck.db import session as db_session
 from quantcheck.redteam.report import run_full_audit, sanitize_json
 
 
