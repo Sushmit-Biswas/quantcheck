@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Code2, Download, FileText } from 'lucide-react';
+import { Code2, Download, FileText, Rocket } from 'lucide-react';
 import { apiClient } from '../api/client';
 import type { AuditRunDetail } from '../types/audit';
 
@@ -9,7 +9,7 @@ interface ReportViewerProps {
 
 export const ReportViewer: React.FC<ReportViewerProps> = ({ audit }) => {
   const [mode, setMode] = useState<'markdown' | 'json'>('markdown');
-  const [downloading, setDownloading] = useState<'json' | 'markdown' | null>(null);
+  const [downloading, setDownloading] = useState<'json' | 'markdown' | 'bundle' | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const handleExport = async (format: 'json' | 'markdown') => {
@@ -33,6 +33,28 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({ audit }) => {
       setDownloading(null);
     }
   };
+
+  const handleExportBundle = async () => {
+    setDownloading('bundle');
+    setDownloadError(null);
+    try {
+      const blob = await apiClient.fetchGraduationBundle(audit.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `papertrade_bundle_${audit.strategy_name}_${audit.id.slice(0, 8)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Graduation bundle export failed');
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const isPass = audit.verdict === 'PASS';
 
   const jsonPreview = audit.report_json
     ? JSON.stringify(audit.report_json, null, 2)
@@ -69,7 +91,7 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({ audit }) => {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={downloading !== null}
@@ -87,6 +109,24 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({ audit }) => {
           >
             <Download className="h-3.5 w-3.5" />
             {downloading === 'json' ? 'Exporting...' : 'Export JSON'}
+          </button>
+          <button
+            type="button"
+            disabled={downloading !== null || audit.status !== 'COMPLETED'}
+            onClick={() => void handleExportBundle()}
+            title={
+              isPass
+                ? 'Download PaperTrade Arena graduation bundle (AuditReport + strategy code + params)'
+                : 'Export bundle (note: PaperTrade Arena rejects non-PASS reports unless overridden)'
+            }
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+              isPass
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                : 'border-slate-700 bg-[#0B1120] text-slate-300 hover:border-amber-500/50 hover:text-amber-300'
+            }`}
+          >
+            <Rocket className="h-3.5 w-3.5" />
+            {downloading === 'bundle' ? 'Exporting...' : 'Graduate to PaperTrade'}
           </button>
         </div>
       </div>

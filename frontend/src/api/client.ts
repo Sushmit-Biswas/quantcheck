@@ -125,6 +125,21 @@ export const apiClient = {
     return response.blob();
   },
 
+  getGraduationBundleUrl(auditId: string): string {
+    return `/api/audits/${encodeURIComponent(auditId)}/graduation-bundle`;
+  },
+
+  async fetchGraduationBundle(auditId: string): Promise<Blob> {
+    const response = await fetch(this.getGraduationBundleUrl(auditId));
+    if (!response.ok) {
+      throw new ApiError(
+        response.status,
+        `Failed to export PaperTrade graduation bundle (${response.status})`
+      );
+    }
+    return response.blob();
+  },
+
   runBenchmark(payload: BenchmarkRequest = {}): Promise<BenchmarkRunOut> {
     return requestJson<BenchmarkRunOut>('/api/benchmarks/run', {
       method: 'POST',
