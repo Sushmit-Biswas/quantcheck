@@ -108,6 +108,11 @@ describe('QuantCheck Dashboard Components', () => {
       expect(fetchMock).toHaveBeenCalledWith('/api/audits/audit-001/report?format=json');
     });
 
+    fireEvent.click(screen.getByRole('button', { name: /Graduate to PaperTrade/i }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/audits/audit-001/graduation-bundle');
+    });
+
     clickSpy.mockRestore();
     vi.unstubAllGlobals();
   });
